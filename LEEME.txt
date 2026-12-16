@@ -1,34 +1,40 @@
 GILIPOLLÓMETRO · Guía rápida
 
-1. Abre index.html en un navegador de escritorio para usarlo de inmediato.
-   Los datos se guardan en localStorage del navegador, si este lo permite.
-   Para usarlo cómodamente desde un móvil, publica index.html en GitHub Pages
-   u otro alojamiento estático HTTPS. No hace falta compilar ni instalar paquetes.
-2. En Ajustes puedes editar los nombres y los emojis. La intensidad suma
-   1, 3, 5, 8 o 13 puntos según el nivel. Cada año tiene su ranking independiente.
-3. Exporta un JSON regularmente. La importación combina registros mediante IDs,
-   y respeta las eliminaciones. El CSV exporta el año seleccionado.
+1. Crear sala
+Elige un nombre para tu sala y añade participantes. Pulsa Crear y entrar.
+Cada grupo tiene sus propios registros, ranking y estadísticas.
 
-SALA COMPARTIDA (opcional, para los tres móviles)
-1. Crea un proyecto en https://supabase.com/ y abre SQL Editor.
-2. Copia y ejecuta todo el contenido de setup.sql.
-3. Obtén la URL del proyecto y la clave pública publishable o anon desde los
-   ajustes de API. Nunca uses una clave secreta ni service_role.
-4. Publica index.html en GitHub Pages: crea un repositorio, sube index.html
-   y en Settings > Pages habilita la publicación desde la rama principal.
-5. Abre la URL publicada, entra en Sala compartida (icono nube), pega la URL
-   y clave pública de Supabase, genera el código y pulsa Conectar y sincronizar.
-6. Pulsa Copiar invitación y compártela en vuestro grupo privado. Tus amigas
-   deben abrirla y pulsar Conectar y sincronizar. El código de sala les da
-   permiso de lectura y edición, sin cuentas individuales.
-7. Los cambios se combinan al guardar y cada 15 segundos con la web abierta.
-   Si falla Internet, se guardan localmente y se reintenta cuando vuelve.
-   Las ediciones simultáneas de la misma entrada se resuelven por fecha de
-   modificación; no hay historial de ediciones. No compartáis el enlace en público.
+2. Compartir
+Desde la sala, pulsa Compartir. Se necesita conexión a internet. Solo en
+ese momento se genera el código de 12 cifras. Puedes copiarlo o enviarlo
+desde un móvil compatible. Cualquier persona que lo reciba puede entrar
+y editar los datos del grupo. Compártelo en privado.
 
-Importante: la web no está desplegada ni conectada a un proyecto Supabase real.
-La configuración del servicio y la publicación requieren una cuenta propia.
-La sala por código es adecuada para un grupo privado de confianza, no para
-información sensible ni para un servicio público. No tiene moderación, control
-por usuario o protección específica contra abuso de la API. Si creáis otra
-sala en el mismo navegador, se combinarán los datos locales de la sala anterior.
+El código dura 24 horas desde su generación. Durante ese tiempo se muestra
+el mismo código. Una vez caducado, pulsa Compartir para generar otro.
+La caducidad impide nuevas entradas con ese código. Los dispositivos que ya
+entraron conservan el acceso, incluso si se quita una persona del ranking.
+
+3. Unirme a una sala
+Abre la web y pulsa Unirme a una sala. Introduce el código completo con
+o sin espacios, incluidos los ceros iniciales. Los antiguos enlaces de
+invitación ya no dan entrada en esta versión de la web.
+
+En Mis salas, dentro de Unirme a una sala, puedes recuperar los grupos
+guardados en este navegador o instalación. No hay un directorio público.
+Un navegador nuevo o una instalación aparte puede necesitar un código
+vigente. No hay cuentas individuales. Quien use el mismo perfil del navegador
+podrá abrir las salas guardadas en él.
+
+4. Registros y copias
+La intensidad suma 1, 3, 5, 8 o 13 puntos según el nivel. El ranking es anual.
+Los cambios se sincronizan al guardar y cada 15 segundos con la sala abierta.
+Si falla Internet, se guardan en el dispositivo y se reintenta al volver.
+En Ajustes puedes editar participantes, descargar una copia JSON de la sala
+o exportar el año en CSV. Importar JSON combina registros en la sala activa.
+
+Configuración para otra instalación
+La aplicación estática requiere HTTPS. Ejecuta setup.sql en el editor SQL de
+tu proyecto Supabase y configura la constante project de index.html con la
+URL de tu proyecto y su clave pública publishable. No uses service_role.
+Publica index.html, app.webmanifest, sw.js y los iconos en la misma carpeta.

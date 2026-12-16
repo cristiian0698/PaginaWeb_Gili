@@ -64,27 +64,56 @@ body.welcome .inside,body.welcome .mobile-add,body:not(.welcome) #landing{displa
 #goStart{border:0;background:transparent;color:var(--lime);padding:0 0 12px}
 #joinMessage{color:var(--pink);margin:12px 0}
 #roomsDialog .room-card h3{overflow-wrap:anywhere}
+
+.room-nav{display:flex;align-items:stretch;gap:8px;margin-bottom:16px}
+.room-nav #roomsBtn{flex:1;min-width:0;margin:0;gap:6px;flex-wrap:wrap;text-align:left}
+#shareActive{color:var(--lime);flex:none;padding:10px 12px}
+#savedSection{border-top:1px solid var(--line);margin-top:24px;padding-top:18px}
+#savedSection h3{margin:0 0 12px}
+#savedList button{width:100%;display:flex;align-items:center;text-align:left;justify-content:space-between;margin-top:8px;gap:12px;white-space:normal;overflow-wrap:anywhere}
+#savedList small{color:var(--lime);white-space:nowrap}
+#roomCode,#shareCode{font:700 clamp(19px,6.1vw,30px) 'Space Grotesk',sans-serif;letter-spacing:.06em;text-align:center;font-variant-numeric:tabular-nums}
+#shareCode{display:block;color:var(--lime);background:#101114;border-radius:16px;padding:20px 4px;margin:15px 0 10px;user-select:all;-webkit-user-select:all}
+#shareName,#shareMessage{overflow-wrap:anywhere}
+#shareMessage{margin:12px 0}
+#codeExpiry{text-align:center}
+#sendCode{width:100%;margin-top:14px}
+#codePanel[hidden],#sendCode[hidden],#savedSection[hidden]{display:none}
 </style></head><body class="welcome"><main class="wrap"><header class="top"><div class="brand"><div class="logo">✳</div> gilipollómetro<span style="color:var(--lime)">.</span></div><div class="top-actions inside"><button class="ghost" id="syncBtn" title="Sincronización"><span class="sync-dot" id="syncDot"></span><span class="sync-text" id="syncText">Local</span> ☁</button><button class="ghost" id="settingsBtn" title="Ajustes" aria-label="Ajustes">⚙ <span class="sync-text">Ajustes</span></button></div></header>
 <section id="landing">
  <div class="hero"><div class="hero-content">
  <div class="eyebrow">El ranking del año</div>
  <h1>¿Quién es más<br><span>gilipollas?</span></h1>
- <p class="subtitle">Crea una sala con tu grupo o entra con la invitación que te han enviado.</p>
- <button class="primary" id="startJoin">Entrar con invitación</button>
- <button class="ghost" id="startCreate">＋ Crear una sala</button>
- <button class="ghost" id="startSaved" hidden>Mis salas</button>
+ <p class="subtitle">Crea una sala para tu grupo o únete con el código que te han enviado.</p>
+ <button class="primary" id="startCreate">＋ Crear sala</button>
+ <button class="ghost" id="startJoin">Unirme a una sala</button>
  </div></div>
- <p class="muted" id="privacyNote">Las salas son privadas. Guarda tu invitación y compártela solo con tu grupo.</p>
+ <p class="muted" id="privacyNote">Solo verás las salas que hayas creado o a las que te hayas unido en este dispositivo.</p>
 </section>
-<dialog id="joinDialog"><form id="privateJoin" class="modal-inner">
- <div class="modal-head"><h2>Entrar en una sala</h2><button type="button" class="icon-btn" data-close="joinDialog" aria-label="Cerrar">✕</button></div>
- <div class="field"><label for="privateLink">Pega la invitación</label><input id="privateLink" type="text" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Enlace completo de la sala"></div>
- <p id="joinMessage" role="status"></p><button class="primary" id="acceptRoom">Entrar en la sala</button>
-</form></dialog>
-<div class="inside"><button id="goStart">← Inicio</button><button id="roomsBtn" class="ghost"><span>Mis salas ▾</span><strong id="activeTitle"></strong></button></div>
+<dialog id="joinDialog"><div class="modal-inner">
+ <div class="modal-head"><h2>Unirme a una sala</h2><button type="button" class="icon-btn" data-close="joinDialog" aria-label="Cerrar">✕</button></div>
+ <form id="privateJoin">
+ <div class="field"><label for="roomCode">Código de 12 cifras</label><input id="roomCode" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="0000 0000 0000" required aria-describedby="joinMessage"></div>
+ <p id="joinMessage" role="status"></p><button class="primary" id="acceptRoom">Entrar con código</button>
+ </form>
+ <section id="savedSection" hidden><h3>Mis salas</h3><div id="savedList"></div></section>
+</div></dialog>
+<dialog id="shareDialog"><div class="modal-inner">
+ <div class="modal-head"><h2>Compartir sala</h2><button class="icon-btn" data-close="shareDialog" aria-label="Cerrar">✕</button></div>
+ <strong id="shareName"></strong>
+ <p id="shareMessage" role="status"></p>
+ <div id="codePanel" hidden>
+ <output id="shareCode"></output>
+ <p class="muted" id="codeExpiry"></p>
+ <p class="notice">Quien tenga el código podrá entrar y editar la sala. Envíalo solo a tu grupo.</p>
+ <button class="primary" id="copyCode">Copiar código</button>
+ <button class="ghost" id="sendCode">Enviar código</button>
+ </div>
+</div></dialog>
+<div class="inside"><button id="goStart">← Inicio</button><div class="room-nav"><button id="roomsBtn" class="ghost"><span>Mis salas ▾</span><strong id="activeTitle"></strong></button><button id="shareActive" class="ghost">Compartir</button></div></div>
 <dialog id="roomsDialog"><div class="modal-inner">
 <div class="modal-head"><h2>Mis salas</h2><button class="icon-btn" data-close="roomsDialog" aria-label="Cerrar">✕</button></div>
-<div class="setting-actions"><button class="primary" id="createRoom">＋ Crear sala</button><button class="ghost" id="joinRoom">Unirme con invitación</button></div>
+<div class="setting-actions"><button class="primary" id="createRoom">＋ Crear sala</button><button class="ghost" id="joinRoom">Unirme con código</button></div>
 <p class="muted">Salas guardadas en este dispositivo. Cada una tiene su propio ranking e historial.</p>
 <div id="roomList"></div></div></dialog>
 <div class="inside"><section class="hero"><div class="hero-content"><div class="eyebrow">Campeonato oficial de tonterías</div><h1>¿Quién es más<br><span>gilipollas?</span></h1><p class="subtitle">Un grupo. Cero filtros. Un año entero para demostrar quién tiene menos luces.</p></div><button class="primary" data-add>＋ Registrar gilipollez</button></section>
@@ -93,11 +122,11 @@ body.welcome .inside,body.welcome .mobile-add,body:not(.welcome) #landing{displa
 <section id="history" class="hidden"><div class="section-head"><h2>El archivo de la vergüenza</h2><span class="muted" id="historyCount"></span></div><div class="panel"><div class="filters"><input id="search" type="search" placeholder="🔎 Buscar frases…" aria-label="Buscar"><select id="filterPerson" aria-label="Filtrar persona"></select><select id="filterLevel" aria-label="Filtrar intensidad"><option value="">Todas las intensidades</option></select></div><div class="row2"><select id="sort" aria-label="Ordenar"><option value="new">Más recientes</option><option value="old">Más antiguas</option><option value="high">Más intensas</option></select><button class="ghost" id="clearFilters">Limpiar filtros</button></div><div id="historyList"></div></div></section>
 <section id="stats" class="hidden"><div class="section-head"><h2>Premios y estadísticas</h2><span class="muted">Temporada seleccionada</span></div><div id="awards" class="award-grid"></div><div class="stats-detail" id="detail"></div></section><footer class="footer">Hecho para reírnos juntos, no para hacernos daño. ✳ El pique sano es sagrado.</footer></div></main><button class="primary mobile-add" data-add>＋ Gilipollez</button>
 <dialog id="entryDialog"><form id="entryForm" class="modal-inner"><div class="modal-head"><h2 id="entryTitle">Nueva gilipollez</h2><button type="button" class="icon-btn" data-close="entryDialog" aria-label="Cerrar">✕</button></div><div class="field"><span class="field-label">¿Quién ha sido?</span><div class="people-picker" id="peoplePicker"></div></div><div class="field"><label for="quote">La frase o el momento</label><textarea id="quote" required maxlength="1000" placeholder="Escribe la barbaridad tal cual…"></textarea></div><div class="field"><span class="field-label">Nivel de gilipollez</span><div class="levels" id="levels"></div><div class="level-info"><span id="levelDesc"></span><strong id="levelPoints"></strong></div></div><div class="entry-details"><div class="field"><label for="date">Fecha</label><input id="date" type="date" required></div><div class="field"><label for="category">Categoría</label><select id="category"><option>Frase absurda</option><option>Descuido épico</option><option>Decisión cuestionable</option><option>Confusión mental</option><option>Momento surrealista</option><option>Otra</option></select></div></div><div class="field"><label for="note">Contexto (opcional)</label><textarea id="note" maxlength="1500" placeholder="¿Cómo ha pasado? ¿Quién fue testigo?"></textarea></div><button class="primary" type="submit" id="saveEntry">Registrar y sumar puntos</button></form></dialog>
-<dialog id="settingsDialog"><div class="modal-inner"><div class="modal-head"><h2>Ajustes del campeonato</h2><button class="icon-btn" data-close="settingsDialog" aria-label="Cerrar">✕</button></div><form id="membersForm"><p class="muted">Quitar a alguien conserva sus registros y permite recuperarlo. Quien tenga la invitación seguirá teniendo acceso.</p><div class="field"><label for="roomName">Nombre de la sala</label><input id="roomName" maxlength="48" required placeholder="Ej. Los del viernes"></div><strong>Participantes</strong><div id="memberInputs"></div><button class="ghost" type="button" id="addPerson">＋ Añadir persona</button><p id="memberError" role="alert"></p><button id="saveGroup" type="submit" class="primary">Guardar cambios</button></form><div id="otherSettings"><div class="section-head"><h2>Datos y copias</h2></div><p class="muted">Exportad una copia para conservar o combinar registros entre dispositivos.</p><div class="setting-actions"><button class="ghost" id="exportBtn">↓ Exportar JSON</button><button class="ghost" id="importBtn">↑ Importar JSON</button><input id="importFile" type="file" accept="application/json,.json" hidden><button class="ghost" id="csvBtn">↓ CSV</button></div><div class="notice">Los datos locales se guardan en este navegador. Para que veáis los mismos registros automáticamente, activad una sala compartida.</div><button class="ghost" type="button" id="installApp">Instalar aplicación</button><p class="muted" id="installHelp" hidden>En Safari para iPhone, pulsa Compartir → Añadir a pantalla de inicio. En Chrome para Android, abre ⋮ → Añadir a pantalla de inicio → Instalar.</p><button class="ghost" id="openSync">☁ Configurar sala compartida</button></div></div></dialog>
-<dialog id="syncDialog"><div class="modal-inner"><div class="modal-head"><h2>Sala compartida</h2><button class="icon-btn" data-close="syncDialog" aria-label="Cerrar">✕</button></div><p class="notice">Quien tenga la invitación podrá ver y editar esta sala. Compártela solo con tu grupo.</p>
-<button class="primary" id="copyInvite">Copiar invitación</button>
-<small id="copyStatus" role="status"></small>
-<button class="ghost" style="width:100%;margin-top:16px" id="switchInvite">Entrar con otra invitación</button>
+<dialog id="settingsDialog"><div class="modal-inner"><div class="modal-head"><h2>Ajustes del campeonato</h2><button class="icon-btn" data-close="settingsDialog" aria-label="Cerrar">✕</button></div><form id="membersForm"><p class="muted">Quitar a alguien conserva sus registros y permite recuperarlo. Los dispositivos que ya entraron conservarán su acceso.</p><div class="field"><label for="roomName">Nombre de la sala</label><input id="roomName" maxlength="48" required placeholder="Ej. Los del viernes"></div><strong>Participantes</strong><div id="memberInputs"></div><button class="ghost" type="button" id="addPerson">＋ Añadir persona</button><p id="memberError" role="alert"></p><button id="saveGroup" type="submit" class="primary">Guardar cambios</button></form><div id="otherSettings"><div class="section-head"><h2>Datos y copias</h2></div><p class="muted">Exportad una copia para conservar o combinar registros entre dispositivos.</p><div class="setting-actions"><button class="ghost" id="exportBtn">↓ Exportar JSON</button><button class="ghost" id="importBtn">↑ Importar JSON</button><input id="importFile" type="file" accept="application/json,.json" hidden><button class="ghost" id="csvBtn">↓ CSV</button></div><div class="notice">Los datos locales se guardan en este navegador. Para que veáis los mismos registros automáticamente, activad una sala compartida.</div><button class="ghost" type="button" id="installApp">Instalar aplicación</button><p class="muted" id="installHelp" hidden>En Safari para iPhone, pulsa Compartir → Añadir a pantalla de inicio. En Chrome para Android, abre ⋮ → Añadir a pantalla de inicio → Instalar.</p><button class="ghost" id="openSync">☁ Configurar sala compartida</button></div></div></dialog>
+<dialog id="syncDialog"><div class="modal-inner"><div class="modal-head"><h2>Sala compartida</h2><button class="icon-btn" data-close="syncDialog" aria-label="Cerrar">✕</button></div><p class="notice">Pulsa Compartir para obtener el código de esta sala.</p>
+<button class="primary" id="copyInvite">Compartir</button>
+
+<button class="ghost" style="width:100%;margin-top:16px" id="switchInvite">Unirme con código</button>
 <button class="ghost" id="disconnect" style="width:100%;margin-top:12px">Desconectar y guardar una copia local</button><p id="cloudStatus" class="muted" style="margin-top:12px" aria-live="polite"></p></div></dialog><div class="toast hidden" id="toast" role="status"></div>
 <script>
 'use strict';const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];const STORE='gilipollometro.v1', CLOUD='gilipollometro.cloud.v1';const colors=['#d8fa68','#ff8bc5','#a9a0ff'];const LEVELS=[{emoji:'🤨',name:'Leve',desc:'Una pequeña pérdida de neuronas.',pts:1},{emoji:'🙃',name:'Considerable',desc:'Ya empieza a preocupar.',pts:3},{emoji:'🤡',name:'Épica',desc:'Digna de quedar registrada.',pts:5},{emoji:'💀',name:'Legendaria',desc:'No hay explicación posible.',pts:8},{emoji:'☢️',name:'Apocalíptica',desc:'Un atentado contra el sentido común.',pts:13}];const project={url:'https://npwwwxuooalxyjroldoj.supabase.co',key:'sb_publishable_j4pgU0EaZ76LL5bJtTOWIA_Fq3szbpX'};
@@ -213,19 +242,61 @@ function drawRooms(){
    const enter=()=>{$('#roomsDialog').close();if(!current)activate(id)};
    action(current?'Ver ranking':'Entrar',enter);
    action('Editar',()=>{enter();openSettings()});
-   if(r.cloud)action('Invitar',()=>copyRoom(r.cloud,card));
-   else action('Compartir',()=>{
-     const c={...project,room:uid()};
-     persist(roomKey(c),{state:structuredClone(r.state),cloud:c});activate(roomKey(c));drawRooms()
-   });
+   action('Compartir',()=>shareRoom(id));
    $('#roomList').append(card)
  }
 }
-async function copyRoom(c,card){
- const u=new URL(location.href);u.hash='join='+encodeURIComponent(JSON.stringify(c));
- try{await navigator.clipboard.writeText(u.href);card.querySelector('small').textContent='Invitación copiada · Solo para tu grupo'}
- catch{prompt('Copia esta invitación privada',u.href)}
+async function codeRpc(fn,params){
+ const response=await fetch(project.url+'/rest/v1/rpc/'+fn,{
+   method:'POST',headers:{'Content-Type':'application/json',apikey:project.key},
+   body:JSON.stringify(params)
+ });
+ if(!response.ok)throw Error('Servicio de códigos no disponible');
+ return response.json()
 }
+let sharing=0;
+async function shareRoom(id){
+ let r=rooms.get(id);
+ if(!r)return;
+ if(!r.cloud){
+   if(!confirm('¿Crear una sala compartida con una copia de estos datos locales?'))return;
+   const c={...project,room:uid()};
+   r={cloud:c,state:structuredClone(r.state)};
+   id=roomKey(c);persist(id,r);activate(id);
+   if($('#roomsDialog').open)drawRooms()
+ }
+ const attempt=++sharing;
+ const dialog=$('#shareDialog'), message=$('#shareMessage');
+ $('#codePanel').hidden=true;$('#shareCode').textContent='';
+ $('#shareName').textContent=roomName(r);
+ $('#copyCode').textContent='Copiar código';
+ message.textContent='Preparando el código…';
+ dialog.showModal();
+ try{
+   if(r.cloud.url!==project.url)throw Error();
+   await requestRoom(r.cloud,r.state);
+   const invite=await codeRpc('gili_share_code',{p_room:r.cloud.room});
+   if(attempt!==sharing||!dialog.open)return;
+   if(!/^[0-9]{12}$/.test(invite.code))throw Error();
+   const formatted=invite.code.match(/.{4}/g).join(' ');
+   $('#shareCode').textContent=formatted;
+   $('#codeExpiry').textContent='Válido hasta el '+new Date(invite.expires_at).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+   message.textContent='';
+   $('#codePanel').hidden=false;
+   $('#copyCode').onclick=async()=>{
+     try{await navigator.clipboard.writeText(invite.code);$('#copyCode').textContent='Código copiado'}
+     catch{prompt('Copia el código',invite.code)}
+   };
+   $('#sendCode').hidden=!navigator.share;
+   $('#sendCode').onclick=async()=>{
+     try{await navigator.share({text:'Únete a mi sala del Gilipollómetro. Pulsa «Unirme a una sala» e introduce '+formatted,url:location.origin+location.pathname})}
+     catch(err){if(err.name!=='AbortError')message.textContent='Usa Copiar código para enviarlo.'}
+   }
+ }catch{
+   if(attempt===sharing)message.textContent='No se pudo obtener el código. Comprueba la conexión e inténtalo de nuevo.'
+ }
+}
+$('#shareActive').onclick=()=>shareRoom(active);
 function openRooms(){
  drawRooms();$('#roomsDialog').showModal();
  for(const [id,r] of rooms)if(id!==active&&r.cloud)refreshRoom(id,r)
@@ -257,7 +328,7 @@ if(v.meta&&(!state.meta||v.meta.updated>state.meta.updated))state.meta=v.meta;fo
 let syncing=false,again=false,cloudError='';function showCloudStatus(t,ok=false){$('#cloudStatus').textContent=t;$('#syncDot').classList.toggle('on',ok);$('#syncBtn').title=t}function openCloud(){
  if($('#settingsDialog').open)$('#settingsDialog').close();
  if(!cloud){openRooms();return}
- $('#copyStatus').textContent='';
+
  $('#syncDialog h2').textContent=roomName({state,cloud});
  $('#cloudStatus').textContent=cloudError||$('#syncBtn').title;
  $('#syncDialog').showModal()
@@ -267,17 +338,24 @@ $('#openSync').onclick=openCloud;
 $('#switchInvite').onclick=()=>{$('#syncDialog').close();startJoin()};
 async function sync(){if(!cloud)return;if(syncing){again=true;return}syncing=true;const c=cloud;try{const x=await requestRoom(c,state);if(cloud!==c)return;merge(x);save();render();cloudError='';showCloudStatus('Sincronizado · '+new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}),true)}catch(e){if(cloud===c){cloudError='Sin conexión: '+e.message+'. Los cambios se conservan localmente.';showCloudStatus(cloudError)}}finally{syncing=false;if(again){again=false;sync()}}}$('#disconnect').onclick=()=>{
  if(!cloud)return;
- if(!confirm('Se guardará una copia local. Necesitarás la invitación para volver a sincronizar.'))return;
+ if(!confirm('Se guardará una copia local. Necesitarás un código vigente para volver a sincronizar.'))return;
  const id='offline-'+uid();
  persist(id,{state,cloud:null});
  if(!storageOK){showCloudStatus('No se pudo guardar la copia local.');return;}
  rooms.delete(active);localStorage.removeItem(prefix+active);
  $('#syncDialog').close();activate(id);toast('Modo local')
 };
-$('#copyInvite').onclick=()=>{if(cloud)copyRoom(cloud,$('#syncDialog'))};
+$('#copyInvite').onclick=()=>shareRoom(active);
 function updateHome(){
- $('#startSaved').hidden=!rooms.size;
- $('#startSaved').textContent='Mis salas ('+rooms.size+')';
+ const list=$('#savedList');
+ list.replaceChildren();$('#savedSection').hidden=!rooms.size;
+ for(const [id,r] of rooms){
+   const b=document.createElement('button');
+   b.className='ghost';b.type='button';
+   b.innerHTML='<span>'+esc(roomName(r))+'</span><small>Entrar →</small>';
+   b.onclick=()=>{$('#joinDialog').close();activate(id)};
+   list.append(b)
+ }
 }
 function goStart(){
  document.querySelectorAll('dialog[open]').forEach(d=>d.close());
@@ -286,45 +364,52 @@ function goStart(){
 }
 let joinAttempt=0;
 function startJoin(){
- $('#privateLink').value='';$('#joinMessage').textContent='';
+ updateHome();
+ $('#roomCode').value='';$('#joinMessage').textContent='';
  $('#acceptRoom').disabled=false;
- $('#joinDialog').showModal();$('#privateLink').focus()
+ $('#joinDialog').showModal()
 }
-async function joinPrivate(raw){
- const attempt=++joinAttempt;
+$('#roomCode').oninput=e=>{
+ const raw=e.target.value.replace(/[\s-]/g,'');
+ if(/^\d{0,12}$/.test(raw))e.target.value=(raw.match(/.{1,4}/g)||[]).join(' ');
+ $('#joinMessage').textContent=''
+};
+$('#privateJoin').onsubmit=async e=>{
+ e.preventDefault();
+ const code=$('#roomCode').value.replace(/[\s-]/g,'');
  const status=$('#joinMessage');
+ if(!/^\d{12}$/.test(code)){status.textContent='Introduce las 12 cifras del código.';return}
+ const attempt=++joinAttempt;
+ const current=()=>attempt===joinAttempt&&$('#joinDialog').open;
  $('#acceptRoom').disabled=true;
+ status.textContent='Comprobando código…';
  try{
-   const url=new URL(raw.trim());
-   if(url.origin!==location.origin||!url.hash.startsWith('#join='))throw Error();
-   const invite=JSON.parse(decodeURIComponent(url.hash.slice(6)));
-   if(invite.url!==project.url||typeof invite.room!=='string'||!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(invite.room))throw Error();
-   const c={...project,room:invite.room.toLowerCase()},id=roomKey(c);
+   const room=await codeRpc('gili_join_code',{p_code:code});
+   if(!current())return;
+   if(!room){status.textContent='Código incorrecto o caducado. Pide al grupo que pulse Compartir.';return}
+   const c={...project,room},id=roomKey(c);
    if(!rooms.has(id)){
-     status.textContent='Comprobando invitación…';
      const incoming=validData(await requestRoom(c,fresh()));
-     if(attempt!==joinAttempt||!$('#joinDialog').open)return;
+     if(!current())return;
      if(!activePeople(incoming).length)throw Error();
      persist(id,{cloud:c,state:incoming});
    }
-   $('#joinDialog').close();$('#privateLink').value='';activate(id);
- }catch(e){
-   if(attempt===joinAttempt)status.textContent='No se pudo abrir la sala. Comprueba el enlace completo y la conexión.';
+   $('#joinDialog').close();$('#roomCode').value='';activate(id);
+ }catch{
+   if(current())status.textContent='No se pudo abrir la sala. Comprueba la conexión y vuelve a intentarlo.'
  }finally{if(attempt===joinAttempt)$('#acceptRoom').disabled=false}
-}
-$('#privateJoin').onsubmit=e=>{e.preventDefault();joinPrivate($('#privateLink').value)};
+};
 $('#joinDialog').onclose=()=>{if(!$('#joinDialog').open)joinAttempt++};
 $('#startJoin').onclick=startJoin;
-$('#startSaved').onclick=openRooms;
 $('#startCreate').onclick=()=>openSettings(true);
 $('#goStart').onclick=goStart;
-function routeInvite(){
+function oldInvite(){
  if(!location.hash.startsWith('#join='))return;
- const raw=location.href;
  history.replaceState(null,'',location.pathname+location.search);
- goStart();startJoin();joinPrivate(raw)
+ goStart();startJoin();
+ $('#joinMessage').textContent='Ahora se entra con código. Pide a alguien de la sala que pulse Compartir.'
 }
-updateHome();routeInvite();window.addEventListener('hashchange',routeInvite);
+updateHome();oldInvite();window.addEventListener('hashchange',oldInvite);
 setInterval(()=>{if(cloud&&document.visibilityState==='visible')sync()},15000);window.addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});window.addEventListener('storage',e=>{
  if(!e.key?.startsWith(prefix))return;
  const id=e.key.slice(prefix.length);

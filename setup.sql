@@ -54,3 +54,48 @@ end;
 $$;
 revoke all on function public.sync_gilipollometro(uuid,jsonb) from public;
 grant execute on function public.sync_gilipollometro(uuid,jsonb) to anon, authenticated;
+
+-- Códigos de acceso temporales. No exponer la tabla a la API pública.
+create table if not exists public.gilipollometro_codes (
+  room uuid primary key references public.gilipollometro_rooms(room) on delete cascade,
+  code text unique not null check (code ~ '^[0-9]{12}$'),
+  expires_at timestamptz not null
+);
+alter table public.gilipollometro_codes enable row level security;
+revoke all on public.gilipollometro_codes from public, anon, authenticated;
+
+create or replace function public.gili_share_code(p_room uuid)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  invitation public.gilipollometro_codes%rowtype;
+  candidate text;
+begin
+  perform 1 from public.gilipollometro_rooms
+    where room = p_room and data->'members' <> '{}'::jsonb for update;
+  if not found then raise exception 'Sala no disponible'; end if;
+  select * into invitation from public.gilipollometro_codes where room=p_room;
+  if not found or invitation.expires_at <= now() then
+    loop
+      candidate := lpad(((('x'||left(replace(gen_random_uuid()::text,'-',''),12))::bit(48)::bigint) % 1000000000000)::text,12,'0');
+      begin
+        insert into public.gilipollometro_codes(room, code, expires_at)
+        values (p_room, candidate, now()+interval '24 hours')
+        on conflict(room) do update set code=excluded.code, expires_at=excluded.expires_at
+        returning * into invitation;
+        exit;
+      exception when unique_violation then
+        continue;
+      end;
+    end loop;
+  end if;
+  return jsonb_build_object('code',invitation.code,'expires_at',invitation.expires_at);
+end;
+$$;
+
+create or replace function public.gili_join_code(p_code text)
+returns uuid language sql stable security definer set search_path = '' as $$
+  select room from public.gilipollometro_codes
+    where p_code ~ '^[0-9]{12}$' and code=p_code and expires_at > now()
+$$;
+revoke all on function public.gili_share_code(uuid), public.gili_join_code(text) from public;
+grant execute on function public.gili_share_code(uuid), public.gili_join_code(text) to anon, authenticated;
