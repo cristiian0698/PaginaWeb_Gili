@@ -1,7 +1,10 @@
-const cacheName = 'paginaweb-gili-v1';
+const cacheName = 'paginaweb-gili-v2';
 const assets = ['./index.html','./app.webmanifest','./g192.png','./g512.png'];
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(assets)));
+  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(assets.map(path => new Request(new URL(path, self.registration.scope), {cache:'reload'})))).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', event => {
+  event.waitUntil(self.clients.claim().then(() => caches.delete('paginaweb-gili-v1')));
 });
 self.addEventListener('fetch', event => {
   const request = event.request;
@@ -13,7 +16,7 @@ self.addEventListener('fetch', event => {
   event.respondWith((async () => {
     const cache = await caches.open(cacheName);
     try {
-      const response = await fetch(request);
+      const response = await fetch(request, {cache:'no-cache'});
       if (response.ok && !response.redirected) await cache.put(key, response.clone());
       return response;
     } catch (error) {
