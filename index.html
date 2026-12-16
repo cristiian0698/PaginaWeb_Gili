@@ -79,6 +79,11 @@ body.welcome .inside,body.welcome .mobile-add,body:not(.welcome) #landing{displa
 #codeExpiry{text-align:center}
 #sendCode{width:100%;margin-top:14px}
 #codePanel[hidden],#sendCode[hidden],#savedSection[hidden]{display:none}
+
+.saved-row{display:flex;align-items:stretch;gap:8px}
+#savedList .saved-row button:first-child{min-width:0;flex:1}
+#savedList .saved-row .exit-room{width:auto;color:var(--pink);padding-inline:12px}
+#roomList .setting-actions button:last-child{color:var(--pink)}
 </style></head><body class="welcome"><main class="wrap"><header class="top"><div class="brand"><div class="logo">✳</div> gilipollómetro<span style="color:var(--lime)">.</span></div><div class="top-actions inside"><button class="ghost" id="syncBtn" title="Sincronización"><span class="sync-dot" id="syncDot"></span><span class="sync-text" id="syncText">Local</span> ☁</button><button class="ghost" id="settingsBtn" title="Ajustes" aria-label="Ajustes">⚙ <span class="sync-text">Ajustes</span></button></div></header>
 <section id="landing">
  <div class="hero"><div class="hero-content">
@@ -88,7 +93,7 @@ body.welcome .inside,body.welcome .mobile-add,body:not(.welcome) #landing{displa
  <button class="primary" id="startCreate">＋ Crear sala</button>
  <button class="ghost" id="startJoin">Unirme a una sala</button>
  </div></div>
- <p class="muted" id="privacyNote">Solo verás las salas que hayas creado o a las que te hayas unido en este dispositivo.</p>
+ <p class="muted" id="privacyNote">¿Ya tenías una sala? Entra de nuevo con un código vigente para guardarla en este dispositivo.</p>
 </section>
 <dialog id="joinDialog"><div class="modal-inner">
  <div class="modal-head"><h2>Unirme a una sala</h2><button type="button" class="icon-btn" data-close="joinDialog" aria-label="Cerrar">✕</button></div>
@@ -114,7 +119,7 @@ body.welcome .inside,body.welcome .mobile-add,body:not(.welcome) #landing{displa
 <dialog id="roomsDialog"><div class="modal-inner">
 <div class="modal-head"><h2>Mis salas</h2><button class="icon-btn" data-close="roomsDialog" aria-label="Cerrar">✕</button></div>
 <div class="setting-actions"><button class="primary" id="createRoom">＋ Crear sala</button><button class="ghost" id="joinRoom">Unirme con código</button></div>
-<p class="muted">Salas guardadas en este dispositivo. Cada una tiene su propio ranking e historial.</p>
+<p class="muted">Solo aparecen los grupos que has creado o a los que te has unido con código en este dispositivo.</p>
 <div id="roomList"></div></div></dialog>
 <div class="inside"><section class="hero"><div class="hero-content"><div class="eyebrow">Campeonato oficial de tonterías</div><h1>¿Quién es más<br><span>gilipollas?</span></h1><p class="subtitle">Un grupo. Cero filtros. Un año entero para demostrar quién tiene menos luces.</p></div><button class="primary" data-add>＋ Registrar gilipollez</button></section>
 <div class="toolbar"><nav class="tabs" aria-label="Secciones"><button class="tab active" data-tab="home">🏆 Ranking</button><button class="tab" data-tab="history">📚 Registro</button><button class="tab" data-tab="stats">📊 Estadísticas</button></nav><select class="year" id="year" aria-label="Año"></select></div>
@@ -129,35 +134,69 @@ body.welcome .inside,body.welcome .mobile-add,body:not(.welcome) #landing{displa
 <button class="ghost" style="width:100%;margin-top:16px" id="switchInvite">Unirme con código</button>
 <button class="ghost" id="disconnect" style="width:100%;margin-top:12px">Desconectar y guardar una copia local</button><p id="cloudStatus" class="muted" style="margin-top:12px" aria-live="polite"></p></div></dialog><div class="toast hidden" id="toast" role="status"></div>
 <script>
-'use strict';const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];const STORE='gilipollometro.v1', CLOUD='gilipollometro.cloud.v1';const colors=['#d8fa68','#ff8bc5','#a9a0ff'];const LEVELS=[{emoji:'🤨',name:'Leve',desc:'Una pequeña pérdida de neuronas.',pts:1},{emoji:'🙃',name:'Considerable',desc:'Ya empieza a preocupar.',pts:3},{emoji:'🤡',name:'Épica',desc:'Digna de quedar registrada.',pts:5},{emoji:'💀',name:'Legendaria',desc:'No hay explicación posible.',pts:8},{emoji:'☢️',name:'Apocalíptica',desc:'Un atentado contra el sentido común.',pts:13}];const project={url:'https://npwwwxuooalxyjroldoj.supabase.co',key:'sb_publishable_j4pgU0EaZ76LL5bJtTOWIA_Fq3szbpX'};
-const prefix='gili.room.v2:', activeKey='gili.active.v2';
+'use strict';const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];const colors=['#d8fa68','#ff8bc5','#a9a0ff'];const LEVELS=[{emoji:'🤨',name:'Leve',desc:'Una pequeña pérdida de neuronas.',pts:1},{emoji:'🙃',name:'Considerable',desc:'Ya empieza a preocupar.',pts:3},{emoji:'🤡',name:'Épica',desc:'Digna de quedar registrada.',pts:5},{emoji:'💀',name:'Legendaria',desc:'No hay explicación posible.',pts:8},{emoji:'☢️',name:'Apocalíptica',desc:'Un atentado contra el sentido común.',pts:13}];const project={url:'https://npwwwxuooalxyjroldoj.supabase.co',key:'sb_publishable_j4pgU0EaZ76LL5bJtTOWIA_Fq3szbpX'};
+const prefix='gili.room.v3:';
 const roomKey=c=>c?c.url+'/'+c.room:'local';
 const fresh=()=>({members:{},entries:{}});
 const roster=s=>Object.values(s.members).sort((a,b)=>(a.order??0)-(b.order??0)||a.id.localeCompare(b.id));
 const activePeople=s=>roster(s).filter(m=>!m.archived);
-const roomName=r=>r.state.meta?.name||(r.cloud?'Sala principal':'En este dispositivo');
+const roomName=r=>r.state.meta?.name||(r.cloud?'Sala compartida':'En este dispositivo');
 let state=fresh(),cloud=null,storageOK=true,rooms=new Map(),active=null;
-function savedRoom(id,r){
- if(!r?.state?.members||!Object.keys(r.state.members).length)return false;
- if(r.cloud)return id===roomKey(r.cloud);
- return id.startsWith('offline-')||!!r.state.meta||Object.keys(r.state.entries).length>0||roster(r.state).some(m=>m.updated>0);
+const accessPrefix='gili.access.v3:';
+const grants=new Map();
+function readGrant(id){
+ try{
+   const grant=JSON.parse(localStorage.getItem(accessPrefix+id));
+   return grant?.token && ['created','code','local'].includes(grant.kind)?grant:null
+ }catch{return null}
+}
+function validRoom(id,r){
+ if(!r?.state?.members||!Object.keys(r.state.members).length||!r.state.entries)return false;
+ return r.cloud ? r.cloud.url===project.url&&id===roomKey(r.cloud)
+                : id.startsWith('offline-')
+}
+function restore(id){
+ const grant=readGrant(id);
+ if(!grant)return;
+ try{
+   const r=JSON.parse(localStorage.getItem(prefix+id));
+   if(!validRoom(id,r))return;
+   grants.set(id,grant);rooms.set(id,r)
+ }catch{}
+}
+function enroll(id,r,kind){
+ if(!validRoom(id,r))return false;
+ const grant={kind,token:uid()};
+ grants.set(id,grant);rooms.set(id,r);
+ try{
+   localStorage.setItem(prefix+id,JSON.stringify(r));
+   localStorage.setItem(accessPrefix+id,JSON.stringify(grant))
+ }catch{storageOK=false;grant.temporary=true}
+ return true
 }
 function persist(id,r){
+ const grant=grants.get(id);
+ if(!grant||(!grant.temporary&&readGrant(id)?.token!==grant.token))return;
  rooms.set(id,r);
  try{localStorage.setItem(prefix+id,JSON.stringify(r))}catch{storageOK=false}
 }
-function save(){persist(active,{state,cloud})}
-function remember(){try{localStorage.setItem(activeKey,active)}catch{storageOK=false}}
+function save(){if(active)persist(active,{state,cloud})}
+function dropRoom(id){
+ grants.delete(id);rooms.delete(id);
+ if(active===id)goStart();
+ updateHome();
+ if($('#roomsDialog').open)drawRooms()
+}
+function forgetRoom(id){
+ const r=rooms.get(id);if(!r)return;
+ const msg=r.cloud?'Para volver necesitarás un código vigente. El grupo y sus registros seguirán en el servidor.':'Esta copia local dejará de aparecer. Exporta una copia antes si quieres conservarla.';
+ if(!confirm('¿Salir de «'+roomName(r)+'» en este dispositivo? '+msg))return;
+ try{localStorage.removeItem(accessPrefix+id)}catch{alert('No se pudo guardar el cambio.');return}
+ dropRoom(id);toast('Sala retirada de Mis salas')
+}
 try{
- for(const key of Object.keys(localStorage))if(key.startsWith(prefix)){
-   const r=JSON.parse(localStorage.getItem(key)), id=key.slice(prefix.length);
-   if(savedRoom(id,r))rooms.set(id,r)
- }
- if(!localStorage.getItem(activeKey)&&!rooms.size){
-   const r={state:JSON.parse(localStorage.getItem(STORE)),cloud:JSON.parse(localStorage.getItem(CLOUD))};
-   const id=roomKey(r.cloud);
-   if(savedRoom(id,r)){persist(id,r);if(storageOK)localStorage.setItem(activeKey,id)}
- }
+ for(const key of Object.keys(localStorage))if(key.startsWith(accessPrefix))restore(key.slice(accessPrefix.length));
+
 }catch{storageOK=false}
 function lineup(){
  const people=activePeople(state);
@@ -220,13 +259,13 @@ $('#membersForm').onsubmit=e=>{
  $('#settingsDialog').close();
  if(creating){
    const c={...(cloud||project),room:uid()};
-   persist(roomKey(c),{cloud:c,state:target});activate(roomKey(c))
+   enroll(roomKey(c),{cloud:c,state:target},'created');activate(roomKey(c))
  }else{changed();toast('Sala actualizada')}
 };
 function activate(id){
  const r=rooms.get(id);if(!r)return;
  document.body.classList.remove('welcome');window.scrollTo(0,0);
- active=id;state=r.state;cloud=r.cloud;remember();
+ active=id;state=r.state;cloud=r.cloud;
  cloudError='';$('#syncDot').classList.remove('on');
  $('#search').value=$('#filterPerson').value=$('#filterLevel').value='';
  year=String(new Date().getFullYear());editing=null;setTab('home');render();if(cloud)sync()
@@ -243,6 +282,7 @@ function drawRooms(){
    action(current?'Ver ranking':'Entrar',enter);
    action('Editar',()=>{enter();openSettings()});
    action('Compartir',()=>shareRoom(id));
+   action('Salir',()=>forgetRoom(id));
    $('#roomList').append(card)
  }
 }
@@ -262,7 +302,7 @@ async function shareRoom(id){
    if(!confirm('¿Crear una sala compartida con una copia de estos datos locales?'))return;
    const c={...project,room:uid()};
    r={cloud:c,state:structuredClone(r.state)};
-   id=roomKey(c);persist(id,r);activate(id);
+   id=roomKey(c);enroll(id,r,'created');activate(id);
    if($('#roomsDialog').open)drawRooms()
  }
  const attempt=++sharing;
@@ -340,9 +380,9 @@ async function sync(){if(!cloud)return;if(syncing){again=true;return}syncing=tru
  if(!cloud)return;
  if(!confirm('Se guardará una copia local. Necesitarás un código vigente para volver a sincronizar.'))return;
  const id='offline-'+uid();
- persist(id,{state,cloud:null});
+ enroll(id,{state,cloud:null},'local');
  if(!storageOK){showCloudStatus('No se pudo guardar la copia local.');return;}
- rooms.delete(active);localStorage.removeItem(prefix+active);
+ localStorage.removeItem(accessPrefix+active);grants.delete(active);rooms.delete(active);
  $('#syncDialog').close();activate(id);toast('Modo local')
 };
 $('#copyInvite').onclick=()=>shareRoom(active);
@@ -354,7 +394,10 @@ function updateHome(){
    b.className='ghost';b.type='button';
    b.innerHTML='<span>'+esc(roomName(r))+'</span><small>Entrar →</small>';
    b.onclick=()=>{$('#joinDialog').close();activate(id)};
-   list.append(b)
+   const row=document.createElement('div');row.className='saved-row';
+   const exit=document.createElement('button');exit.type='button';exit.className='ghost exit-room';exit.textContent='Salir';
+   exit.setAttribute('aria-label','Salir de '+roomName(r));exit.onclick=()=>forgetRoom(id);
+   row.append(b,exit);list.append(row)
  }
 }
 function goStart(){
@@ -392,7 +435,7 @@ $('#privateJoin').onsubmit=async e=>{
      const incoming=validData(await requestRoom(c,fresh()));
      if(!current())return;
      if(!activePeople(incoming).length)throw Error();
-     persist(id,{cloud:c,state:incoming});
+     enroll(id,{cloud:c,state:incoming},'code');
    }
    $('#joinDialog').close();$('#roomCode').value='';activate(id);
  }catch{
@@ -407,17 +450,26 @@ function oldInvite(){
  if(!location.hash.startsWith('#join='))return;
  history.replaceState(null,'',location.pathname+location.search);
  goStart();startJoin();
- $('#joinMessage').textContent='Ahora se entra con código. Pide a alguien de la sala que pulse Compartir.'
+ $('#joinMessage').textContent='Para recuperar una sala anterior necesitas un código vigente.'
 }
 updateHome();oldInvite();window.addEventListener('hashchange',oldInvite);
 setInterval(()=>{if(cloud&&document.visibilityState==='visible')sync()},15000);window.addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});window.addEventListener('storage',e=>{
- if(!e.key?.startsWith(prefix))return;
+ if(e.key===null){for(const id of [...rooms.keys()])dropRoom(id);return}
+ if(e.key.startsWith(accessPrefix)){
+   const id=e.key.slice(accessPrefix.length);
+   if(!readGrant(id))dropRoom(id);
+   else{restore(id);updateHome();if($('#roomsDialog').open)drawRooms()}
+   return
+ }
+ if(!e.key.startsWith(prefix))return;
  const id=e.key.slice(prefix.length);
- if(!e.newValue){rooms.delete(id);if(id===active)goStart();updateHome();return}
+ if(!grants.has(id)||grants.get(id).token!==readGrant(id)?.token)return;
+ if(!e.newValue){dropRoom(id);return}
  try{
- const r=JSON.parse(e.newValue);
- if(!savedRoom(id,r))return;if(id===active){merge(r.state,state);render()}else rooms.set(id,r);updateHome();
- if($('#roomsDialog').open)drawRooms()
+   const r=JSON.parse(e.newValue);
+   if(!validRoom(id,r))return;
+   if(id===active){merge(r.state,state);render()}else rooms.set(id,r);
+   updateHome();if($('#roomsDialog').open)drawRooms()
  }catch{}
 });if(!storageOK)toast('El almacenamiento local no está disponible. Exporta una copia.');
 </script><script>

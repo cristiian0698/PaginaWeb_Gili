@@ -20,8 +20,15 @@ Abre la web y pulsa Unirme a una sala. Introduce el código completo con
 o sin espacios, incluidos los ceros iniciales. Los antiguos enlaces de
 invitación ya no dan entrada en esta versión de la web.
 
-En Mis salas, dentro de Unirme a una sala, puedes recuperar los grupos
-guardados en este navegador o instalación. No hay un directorio público.
+Al actualizar por primera vez, Mis salas empieza vacío. Para recuperar
+una sala de la versión anterior hace falta un código vigente. Se conservan
+los registros sincronizados en el servidor. Las copias locales antiguas
+no se importan automáticamente.
+
+En Unirme a una sala > Mis salas solo aparecen los grupos que hayas creado
+o abierto con código desde esta versión y las copias locales que guardes
+expresamente. Usa Salir para retirar una sala de este navegador. El resto
+del grupo conserva su acceso y los datos. No hay un directorio público.
 Un navegador nuevo o una instalación aparte puede necesitar un código
 vigente. No hay cuentas individuales. Quien use el mismo perfil del navegador
 podrá abrir las salas guardadas en él.
