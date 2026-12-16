@@ -25,12 +25,19 @@ begin
   insert into public.gilipollometro_rooms(room,data) values (p_room, '{"members":{},"entries":{}}'::jsonb) on conflict (room) do nothing;
   select data into previous from public.gilipollometro_rooms where room=p_room for update;
   merged := previous;
+  if jsonb_typeof(p_data->'meta') = 'object'
+    and jsonb_typeof(p_data->'meta'->'updated') = 'number'
+    and jsonb_typeof(p_data->'meta'->'name') = 'string'
+    and length(trim(p_data->'meta'->>'name')) between 1 and 48
+    and (p_data->'meta'->>'updated')::numeric > coalesce((previous->'meta'->>'updated')::numeric,-1) then
+    merged := jsonb_set(merged, '{meta}', p_data->'meta');
+  end if;
   foreach section in array array['members','entries'] loop
     for rec in select key, value from jsonb_each(p_data->section) loop
       if jsonb_typeof(rec.value) is distinct from 'object' or jsonb_typeof(rec.value->'updated') is distinct from 'number' then
         raise exception 'Registro no válido';
       end if;
-      if section='members' and rec.key not in ('p0','p1','p2') then raise exception 'Participante no válido'; end if;
+      if section='members' and (rec.key !~ '^p[0-9a-f-]{1,36}$' or rec.value->>'id' is distinct from rec.key) then raise exception 'Participante no válido'; end if;
       if section='entries' and (rec.key !~ '^[a-zA-Z0-9_-]{1,80}$' or rec.value->>'id' is distinct from rec.key) then raise exception 'Identificador no válido'; end if;
       old_record := merged->section->rec.key;
       if old_record is null or (rec.value->>'updated')::numeric > (old_record->>'updated')::numeric then
