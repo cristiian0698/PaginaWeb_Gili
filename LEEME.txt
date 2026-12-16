@@ -1,0 +1,34 @@
+GILIPOLLÓMETRO · Guía rápida
+
+1. Abre index.html en un navegador de escritorio para usarlo de inmediato.
+   Los datos se guardan en localStorage del navegador, si este lo permite.
+   Para usarlo cómodamente desde un móvil, publica index.html en GitHub Pages
+   u otro alojamiento estático HTTPS. No hace falta compilar ni instalar paquetes.
+2. En Ajustes puedes editar los nombres y los emojis. La intensidad suma
+   1, 3, 5, 8 o 13 puntos según el nivel. Cada año tiene su ranking independiente.
+3. Exporta un JSON regularmente. La importación combina registros mediante IDs,
+   y respeta las eliminaciones. El CSV exporta el año seleccionado.
+
+SALA COMPARTIDA (opcional, para los tres móviles)
+1. Crea un proyecto en https://supabase.com/ y abre SQL Editor.
+2. Copia y ejecuta todo el contenido de setup.sql.
+3. Obtén la URL del proyecto y la clave pública publishable o anon desde los
+   ajustes de API. Nunca uses una clave secreta ni service_role.
+4. Publica index.html en GitHub Pages: crea un repositorio, sube index.html
+   y en Settings > Pages habilita la publicación desde la rama principal.
+5. Abre la URL publicada, entra en Sala compartida (icono nube), pega la URL
+   y clave pública de Supabase, genera el código y pulsa Conectar y sincronizar.
+6. Pulsa Copiar invitación y compártela en vuestro grupo privado. Tus amigas
+   deben abrirla y pulsar Conectar y sincronizar. El código de sala les da
+   permiso de lectura y edición, sin cuentas individuales.
+7. Los cambios se combinan al guardar y cada 15 segundos con la web abierta.
+   Si falla Internet, se guardan localmente y se reintenta cuando vuelve.
+   Las ediciones simultáneas de la misma entrada se resuelven por fecha de
+   modificación; no hay historial de ediciones. No compartáis el enlace en público.
+
+Importante: la web no está desplegada ni conectada a un proyecto Supabase real.
+La configuración del servicio y la publicación requieren una cuenta propia.
+La sala por código es adecuada para un grupo privado de confianza, no para
+información sensible ni para un servicio público. No tiene moderación, control
+por usuario o protección específica contra abuso de la API. Si creáis otra
+sala en el mismo navegador, se combinarán los datos locales de la sala anterior.
