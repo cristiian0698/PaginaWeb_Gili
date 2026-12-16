@@ -1,0 +1,22 @@
+{
+  "name": "Gilipollómetro",
+  "short_name": "Gilipollómetro",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#101114",
+  "background_color": "#101114",
+  "icons": [
+    {
+      "src": "g192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "g512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
